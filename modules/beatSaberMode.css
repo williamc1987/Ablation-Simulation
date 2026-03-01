@@ -1,0 +1,545 @@
+/* ============================================
+   Beat Saber Mode Styles
+   ============================================ */
+
+/* Main HUD Container */
+#beatsaber-hud {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+    z-index: 100;
+    font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* Score Panel - Top Left */
+.beatsaber-score-panel {
+    position: absolute;
+    top: 30px;
+    left: 30px;
+    text-align: center;
+}
+
+.beatsaber-combo {
+    font-size: 4rem;
+    font-weight: 700;
+    color: #fff;
+    text-shadow:
+        0 0 20px rgba(0, 212, 255, 0.8),
+        0 0 40px rgba(0, 212, 255, 0.6),
+        0 0 60px rgba(0, 212, 255, 0.4);
+    transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+    line-height: 1;
+}
+
+.beatsaber-combo.high {
+    color: #ffd700;
+    text-shadow:
+        0 0 20px rgba(255, 215, 0, 0.8),
+        0 0 40px rgba(255, 215, 0, 0.6),
+        0 0 60px rgba(255, 215, 0, 0.4);
+    animation: comboPulse 0.3s ease-out;
+}
+
+@keyframes comboPulse {
+    0% {
+        transform: scale(1.3);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+.beatsaber-combo-label {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.6);
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    margin-top: 5px;
+}
+
+.beatsaber-multiplier {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #00ff88;
+    margin-top: 10px;
+    text-shadow: 0 0 15px rgba(0, 255, 136, 0.8);
+}
+
+/* Main Score - Top Center */
+.beatsaber-main-score {
+    position: absolute;
+    top: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+}
+
+.beatsaber-score-value {
+    font-size: 3rem;
+    font-weight: 700;
+    color: #fff;
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    text-shadow:
+        0 0 20px rgba(255, 255, 255, 0.5),
+        0 0 40px rgba(0, 212, 255, 0.3);
+    letter-spacing: 0.05em;
+}
+
+/* Health Bar - Top Right */
+.beatsaber-health-bar {
+    position: absolute;
+    top: 40px;
+    right: 30px;
+    width: 200px;
+    height: 12px;
+    background: rgba(0, 0, 0, 0.5);
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow:
+        inset 0 2px 4px rgba(0, 0, 0, 0.3),
+        0 0 20px rgba(0, 0, 0, 0.5);
+}
+
+.beatsaber-health-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #00ff88, #00d4ff);
+    border-radius: 6px;
+    transition: width 0.3s ease-out;
+    box-shadow:
+        0 0 15px rgba(0, 255, 136, 0.6),
+        inset 0 1px 2px rgba(255, 255, 255, 0.3);
+}
+
+.beatsaber-health-fill[style*="width: 2"],
+/* 20-29% */
+.beatsaber-health-fill[style*="width: 1"] {
+    /* 10-19% */
+    background: linear-gradient(90deg, #ff4444, #ff6666);
+    animation: healthPulse 0.5s ease-in-out infinite;
+}
+
+@keyframes healthPulse {
+
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.6;
+    }
+}
+
+/* Accuracy - Bottom of health bar */
+.beatsaber-accuracy {
+    position: absolute;
+    top: 60px;
+    right: 30px;
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.8);
+    text-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+}
+
+/* Feedback Container */
+#beatsaber-feedback {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+    z-index: 99;
+}
+
+/* Score Popup */
+.beatsaber-popup {
+    position: absolute;
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #00ff88;
+    text-shadow:
+        0 0 10px rgba(0, 255, 136, 0.8),
+        0 0 20px rgba(0, 255, 136, 0.5);
+    transform: translate(-50%, -50%);
+    animation: popupFloat 0.5s ease-out forwards;
+    pointer-events: none;
+}
+
+.beatsaber-popup.miss {
+    color: #ff4444;
+    text-shadow:
+        0 0 10px rgba(255, 68, 68, 0.8),
+        0 0 20px rgba(255, 68, 68, 0.5);
+}
+
+@keyframes popupFloat {
+    0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(0.5);
+    }
+
+    50% {
+        opacity: 1;
+        transform: translate(-50%, -100%) scale(1.2);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -150%) scale(0.8);
+    }
+}
+
+/* Beat Saber Toggle Button */
+#beatsaber-toggle {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    z-index: 200;
+    background: linear-gradient(135deg,
+            rgba(255, 34, 102, 0.9),
+            rgba(0, 212, 255, 0.9));
+    border: none;
+    border-radius: 50px;
+    padding: 15px 25px;
+    color: #fff;
+    font-family: 'Outfit', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow:
+        0 4px 20px rgba(255, 34, 102, 0.4),
+        0 0 40px rgba(0, 212, 255, 0.3),
+        inset 0 1px 1px rgba(255, 255, 255, 0.2);
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+#beatsaber-toggle:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow:
+        0 8px 30px rgba(255, 34, 102, 0.5),
+        0 0 60px rgba(0, 212, 255, 0.4),
+        inset 0 1px 1px rgba(255, 255, 255, 0.3);
+}
+
+#beatsaber-toggle:active {
+    transform: translateY(-1px) scale(0.98);
+}
+
+#beatsaber-toggle .saber-icon {
+    font-size: 1.3rem;
+}
+
+#beatsaber-toggle.active {
+    background: linear-gradient(135deg,
+            rgba(0, 212, 255, 0.9),
+            rgba(0, 255, 136, 0.9));
+}
+
+/* Center Crosshair */
+.beatsaber-crosshair {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 40px;
+    height: 40px;
+    pointer-events: none;
+    z-index: 101;
+}
+
+.beatsaber-crosshair::before,
+.beatsaber-crosshair::after {
+    content: '';
+    position: absolute;
+    background: rgba(255, 255, 255, 0.6);
+}
+
+.beatsaber-crosshair::before {
+    width: 2px;
+    height: 20px;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.beatsaber-crosshair::after {
+    width: 20px;
+    height: 2px;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+}
+
+/* Wave/Level Indicator */
+.beatsaber-wave {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 1.2rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.7);
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+}
+
+/* Beat Pulse Overlay */
+.beatsaber-beat-pulse {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+    z-index: 98;
+    background: radial-gradient(ellipse at center,
+            transparent 40%,
+            rgba(123, 97, 255, 0.1) 100%);
+    opacity: 0;
+    animation: beatPulse 0.5s ease-out;
+}
+
+@keyframes beatPulse {
+    0% {
+        opacity: 0.5;
+    }
+
+    100% {
+        opacity: 0;
+    }
+}
+
+/* Performance Warning */
+.beatsaber-warning {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 2rem;
+    font-weight: 700;
+    color: #ff4444;
+    text-shadow: 0 0 30px rgba(255, 68, 68, 0.8);
+    text-transform: uppercase;
+    letter-spacing: 0.3em;
+    animation: warningFlash 0.5s ease-in-out 3;
+    pointer-events: none;
+}
+
+@keyframes warningFlash {
+
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.3;
+    }
+}
+
+/* Lane Indicators (when notes are coming) */
+.beatsaber-lane-glow {
+    position: fixed;
+    bottom: 0;
+    width: 25%;
+    height: 30%;
+    pointer-events: none;
+    z-index: 97;
+    background: linear-gradient(to top,
+            rgba(255, 34, 102, 0.3) 0%,
+            transparent 100%);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.beatsaber-lane-glow.left-1 {
+    left: 0;
+}
+
+.beatsaber-lane-glow.left-2 {
+    left: 25%;
+}
+
+.beatsaber-lane-glow.right-1 {
+    left: 50%;
+    background: linear-gradient(to top, rgba(0, 212, 255, 0.3) 0%, transparent 100%);
+}
+
+.beatsaber-lane-glow.right-2 {
+    left: 75%;
+    background: linear-gradient(to top, rgba(0, 212, 255, 0.3) 0%, transparent 100%);
+}
+
+.beatsaber-lane-glow.active {
+    opacity: 1;
+}
+
+/* Results Screen Overlay */
+.beatsaber-results {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(5, 10, 15, 0.95);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 300;
+    animation: fadeIn 0.5s ease-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.beatsaber-results-content {
+    text-align: center;
+    color: #fff;
+}
+
+.beatsaber-results h1 {
+    font-size: 3rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    background: linear-gradient(135deg, #ff2266, #00d4ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.beatsaber-results-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 30px;
+    margin: 40px 0;
+    padding: 30px 50px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.beatsaber-results-stat {
+    text-align: center;
+}
+
+.beatsaber-results-stat .label {
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.6);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 5px;
+}
+
+.beatsaber-results-stat .value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #00d4ff;
+}
+
+.beatsaber-results-actions {
+    display: flex;
+    gap: 20px;
+    margin-top: 30px;
+}
+
+.beatsaber-results-actions button {
+    padding: 15px 40px;
+    border: none;
+    border-radius: 50px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+.beatsaber-results-actions .retry-btn {
+    background: linear-gradient(135deg, #ff2266, #ff6688);
+    color: #fff;
+}
+
+.beatsaber-results-actions .exit-btn {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.beatsaber-results-actions button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+/* Grade Display */
+.beatsaber-grade {
+    font-size: 6rem;
+    font-weight: 700;
+    margin: 20px 0;
+    text-shadow: 0 0 40px currentColor;
+}
+
+.beatsaber-grade.ss {
+    color: #ffd700;
+}
+
+.beatsaber-grade.s {
+    color: #00ff88;
+}
+
+.beatsaber-grade.a {
+    color: #00d4ff;
+}
+
+.beatsaber-grade.b {
+    color: #7b61ff;
+}
+
+.beatsaber-grade.c {
+    color: #ff9900;
+}
+
+.beatsaber-grade.d {
+    color: #ff4444;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .beatsaber-combo {
+        font-size: 2.5rem;
+    }
+
+    .beatsaber-score-value {
+        font-size: 2rem;
+    }
+
+    .beatsaber-health-bar {
+        width: 120px;
+    }
+
+    #beatsaber-toggle {
+        padding: 12px 20px;
+        font-size: 0.9rem;
+    }
+}

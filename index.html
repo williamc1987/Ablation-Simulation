@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PVI Ablation Simulator | Electrophysiology Training</title>
+    <meta name="description" content="Interactive catheter ablation simulator for pulmonary vein isolation training">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="game.css">
+    <link rel="stylesheet" href="modules/beatSaberMode.css">
+</head>
+
+<body>
+    <!-- Start Screen -->
+    <div id="start-screen" class="screen active">
+        <div class="start-content">
+            <div class="logo-container">
+                <div class="pulse-ring"></div>
+                <div class="heart-icon">🫀</div>
+            </div>
+            <h1>PVI Ablation Simulator</h1>
+            <p class="subtitle">Wide Antral Circumferential Ablation Training</p>
+
+            <div class="difficulty-select">
+                <h3>Select Difficulty</h3>
+                <div class="difficulty-options">
+                    <button class="diff-btn" data-difficulty="fellow">
+                        <span class="diff-icon">👨‍⚕️</span>
+                        <span class="diff-name">Fellow</span>
+                        <span class="diff-desc">Minimal respiratory motion, clear anatomy</span>
+                    </button>
+                    <button class="diff-btn selected" data-difficulty="attending">
+                        <span class="diff-icon">🩺</span>
+                        <span class="diff-name">Attending</span>
+                        <span class="diff-desc">Standard respiratory motion, typical anatomy</span>
+                    </button>
+                    <button class="diff-btn" data-difficulty="expert">
+                        <span class="diff-icon">⚡</span>
+                        <span class="diff-name">Expert</span>
+                        <span class="diff-desc">High respiration, obese habitus, variant anatomy</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="patient-info glass-panel">
+                <h3>📋 Patient Profile</h3>
+                <div id="patient-stats">
+                    <div class="stat-row">
+                        <span>Age:</span>
+                        <span id="patient-age">62</span>
+                    </div>
+                    <div class="stat-row">
+                        <span>BMI:</span>
+                        <span id="patient-bmi">24.5</span>
+                    </div>
+                    <div class="stat-row">
+                        <span>LA Diameter:</span>
+                        <span id="la-diameter">42mm</span>
+                    </div>
+                    <div class="stat-row">
+                        <span>PV Anatomy:</span>
+                        <span id="pv-anatomy">Typical</span>
+                    </div>
+                </div>
+            </div>
+
+            <button id="start-btn" class="primary-btn">
+                <span>Begin Procedure</span>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                </svg>
+            </button>
+
+            <div class="controls-hint">
+                <p><kbd>Mouse</kbd> Navigate catheter &nbsp;•&nbsp; <kbd>Click & Hold</kbd> Ablate &nbsp;•&nbsp;
+                    <kbd>Space</kbd> Pause
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="game-screen" class="screen">
+        <!-- 3D Canvas Container -->
+        <div id="canvas-container"></div>
+
+        <!-- Beat Saber Mode Toggle -->
+        <button id="beatsaber-toggle" title="Toggle FPS Mode">
+            <span class="saber-icon">⚔️</span>
+            <span>Beat Saber Mode</span>
+        </button>
+
+        <!-- Top HUD -->
+        <div id="top-hud">
+            <div class="hud-left">
+                <div class="glass-panel score-panel">
+                    <div class="panel-icon">🏆</div>
+                    <div class="panel-content">
+                        <div class="label">SCORE</div>
+                        <div id="score" class="value">0</div>
+                    </div>
+                </div>
+                <div class="glass-panel timer-panel">
+                    <div class="panel-icon">⏱️</div>
+                    <div class="panel-content">
+                        <div class="label">PROCEDURE TIME</div>
+                        <div id="timer" class="value">00:00</div>
+                    </div>
+                </div>
+                <div class="glass-panel progress-panel">
+                    <div class="panel-icon">📊</div>
+                    <div class="panel-content">
+                        <div class="label">PVI PROGRESS</div>
+                        <div class="progress-bar">
+                            <div id="progress-fill" class="progress-fill"></div>
+                        </div>
+                        <div id="progress-text" class="progress-text">0 / 40 points</div>
+                    </div>
+                </div>
+            </div>
+            <div class="hud-right">
+                <div class="glass-panel combo-panel" id="combo-panel">
+                    <div class="label">COMBO</div>
+                    <div id="combo" class="combo-value">×1</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Left Side Panel - Ablation Metrics -->
+        <div id="left-panel">
+            <div class="glass-panel metrics-panel">
+                <h3>⚡ Ablation Metrics</h3>
+
+                <div class="metric-group">
+                    <div class="metric">
+                        <div class="metric-label">Ablation Index (AI)</div>
+                        <div class="metric-value-container">
+                            <div id="ai-value" class="metric-value large">0</div>
+                            <div class="metric-target">Target: 400-500</div>
+                        </div>
+                        <div class="ai-bar">
+                            <div id="ai-fill" class="ai-fill"></div>
+                            <div class="ai-markers">
+                                <div class="marker" style="left: 66.6%">400</div>
+                                <div class="marker" style="left: 83.3%">500</div>
+                                <div class="marker danger" style="left: 100%">600</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="metric">
+                        <div class="metric-label">Contact Force</div>
+                        <div class="metric-row">
+                            <div id="force-value" class="metric-value">0</div>
+                            <div class="metric-unit">g</div>
+                            <div class="force-indicator">
+                                <div id="force-bar" class="force-bar"></div>
+                            </div>
+                        </div>
+                        <div class="metric-target">Optimal: 10-30g</div>
+                    </div>
+
+                    <div class="metric">
+                        <div class="metric-label">RF Power</div>
+                        <div class="metric-row power-controls">
+                            <button id="power-down" class="power-btn" title="Decrease Power">−</button>
+                            <div class="power-display">
+                                <div id="power-value" class="metric-value">35</div>
+                                <div class="metric-unit">W</div>
+                            </div>
+                            <button id="power-up" class="power-btn" title="Increase Power">+</button>
+                        </div>
+                        <div class="metric-target">
+                            <span id="power-warning" class="power-warning" style="display: none;">
+                                ⚠️ High Power - Faster but Riskier
+                            </span>
+                            <span id="power-range">Range: 35-90W</span>
+                        </div>
+                    </div>
+
+                    <div class="metric">
+                        <div class="metric-label">Catheter Stability</div>
+                        <div class="stability-container">
+                            <div id="stability-indicator" class="stability-indicator stable">
+                                <span id="stability-text">STABLE</span>
+                            </div>
+                            <div id="stability-value" class="metric-value-small">98%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-panel signal-panel">
+                <h3>📈 Real-Time Signals</h3>
+
+                <div class="signal-group">
+                    <div class="signal-label">
+                        <span>Impedance</span>
+                        <span id="impedance-value" class="signal-value">120 Ω</span>
+                    </div>
+                    <canvas id="impedance-graph" width="280" height="50"></canvas>
+                </div>
+
+                <div class="signal-group">
+                    <div class="signal-label">
+                        <span>PV Electrogram</span>
+                        <span id="egm-status" class="egm-status active">Active</span>
+                    </div>
+                    <canvas id="egm-graph" width="280" height="60"></canvas>
+                </div>
+
+                <div class="signal-group">
+                    <div class="signal-label">
+                        <span>Esophageal Temp</span>
+                        <span id="eso-temp" class="signal-value">36.5°C</span>
+                    </div>
+                    <div class="temp-bar">
+                        <div id="temp-fill" class="temp-fill"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side Panel -->
+        <div id="right-panel">
+            <div class="glass-panel anatomy-panel">
+                <h3>🫀 PV Target Map</h3>
+                <div class="anatomy-map">
+                    <svg id="pv-map" viewBox="0 0 200 200">
+                        <ellipse cx="100" cy="100" rx="90" ry="85" fill="rgba(20,40,60,0.8)" stroke="#334"
+                            stroke-width="2" />
+                        <circle id="lspv-target" cx="55" cy="50" r="25" fill="none" stroke="#00ff88" stroke-width="3"
+                            stroke-dasharray="4 2" class="pv-circle" />
+                        <text x="55" y="54" text-anchor="middle" fill="#aaa" font-size="10">LSPV</text>
+                        <circle id="lspv-progress" cx="55" cy="50" r="25" fill="none" stroke="#00ff88" stroke-width="3"
+                            stroke-dasharray="0 157" class="pv-progress" />
+                        <circle id="lipv-target" cx="55" cy="120" r="22" fill="none" stroke="#00ff88" stroke-width="3"
+                            stroke-dasharray="4 2" class="pv-circle" />
+                        <text x="55" y="124" text-anchor="middle" fill="#aaa" font-size="10">LIPV</text>
+                        <circle id="lipv-progress" cx="55" cy="120" r="22" fill="none" stroke="#00ff88" stroke-width="3"
+                            stroke-dasharray="0 138" class="pv-progress" />
+                        <circle id="rspv-target" cx="145" cy="50" r="25" fill="none" stroke="#00ff88" stroke-width="3"
+                            stroke-dasharray="4 2" class="pv-circle" />
+                        <text x="145" y="54" text-anchor="middle" fill="#aaa" font-size="10">RSPV</text>
+                        <circle id="rspv-progress" cx="145" cy="50" r="25" fill="none" stroke="#00ff88" stroke-width="3"
+                            stroke-dasharray="0 157" class="pv-progress" />
+                        <circle id="ripv-target" cx="145" cy="120" r="22" fill="none" stroke="#00ff88" stroke-width="3"
+                            stroke-dasharray="4 2" class="pv-circle" />
+                        <text x="145" y="124" text-anchor="middle" fill="#aaa" font-size="10">RIPV</text>
+                        <circle id="ripv-progress" cx="145" cy="120" r="22" fill="none" stroke="#00ff88"
+                            stroke-width="3" stroke-dasharray="0 138" class="pv-progress" />
+                        <ellipse id="eso-indicator" cx="100" cy="170" rx="20" ry="10" fill="rgba(255,77,77,0.3)"
+                            stroke="#ff4d4d" stroke-width="1" />
+                        <text x="100" y="173" text-anchor="middle" fill="#ff6666" font-size="8">ESO</text>
+                        <circle id="catheter-dot" cx="100" cy="100" r="6" fill="#00f2ff" class="catheter-dot" />
+                    </svg>
+                </div>
+            </div>
+
+            <div class="glass-panel lesion-panel">
+                <h3>🔥 Lesion Quality</h3>
+                <div class="lesion-stats">
+                    <div class="lesion-stat">
+                        <div class="lesion-color excellent"></div>
+                        <span>Excellent (AI 450-500)</span>
+                        <span id="lesion-excellent" class="lesion-count">0</span>
+                    </div>
+                    <div class="lesion-stat">
+                        <div class="lesion-color good"></div>
+                        <span>Good (AI 400-450)</span>
+                        <span id="lesion-good" class="lesion-count">0</span>
+                    </div>
+                    <div class="lesion-stat">
+                        <div class="lesion-color fair"></div>
+                        <span>Fair (AI 350-400)</span>
+                        <span id="lesion-fair" class="lesion-count">0</span>
+                    </div>
+                    <div class="lesion-stat">
+                        <div class="lesion-color poor"></div>
+                        <span>Poor (AI &lt;350)</span>
+                        <span id="lesion-poor" class="lesion-count">0</span>
+                    </div>
+                </div>
+                <div class="contiguity-indicator">
+                    <span>Contiguity:</span>
+                    <div id="contiguity-bar" class="contiguity-bar">
+                        <div id="contiguity-fill" class="contiguity-fill"></div>
+                    </div>
+                    <span id="contiguity-value">100%</span>
+                </div>
+            </div>
+
+            <div class="glass-panel achievement-panel">
+                <h3>🏅 Achievements</h3>
+                <div id="achievements" class="achievements-grid">
+                    <div class="achievement locked" data-achievement="first-lesion" title="First Lesion">🔥</div>
+                    <div class="achievement locked" data-achievement="speed-demon" title="Speed Demon">⚡</div>
+                    <div class="achievement locked" data-achievement="perfect-ten" title="10 Excellent Lesions">💎</div>
+                    <div class="achievement locked" data-achievement="pv-isolated" title="First PV Isolation">🎯</div>
+                    <div class="achievement locked" data-achievement="full-isolation" title="Complete PVI">🏆</div>
+                    <div class="achievement locked" data-achievement="safety-first" title="No Safety Warnings">🛡️</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom HUD -->
+        <div id="bottom-hud">
+            <div class="glass-panel respiratory-panel">
+                <div class="resp-icon">🌬️</div>
+                <div class="resp-content">
+                    <div class="label">RESPIRATORY PHASE</div>
+                    <div class="resp-wave">
+                        <svg id="resp-wave-svg" viewBox="0 0 120 30" preserveAspectRatio="none">
+                            <path id="resp-path" d="" stroke="#00f2ff" stroke-width="2" fill="none" />
+                            <circle id="resp-marker" r="4" fill="#00f2ff" />
+                        </svg>
+                    </div>
+                    <div id="resp-status" class="resp-status">EXPIRATION</div>
+                </div>
+            </div>
+
+            <div class="glass-panel current-target-panel">
+                <div class="label">CURRENT TARGET</div>
+                <div id="current-target" class="current-target">Left PVs - Point 1/20</div>
+                <div class="target-distance">
+                    <span>Distance:</span>
+                    <span id="target-distance" class="distance-value">12.5mm</span>
+                </div>
+            </div>
+
+            <div class="glass-panel safety-panel" id="safety-panel">
+                <div class="safety-icon">🛡️</div>
+                <div class="safety-content">
+                    <div class="label">SAFETY STATUS</div>
+                    <div id="safety-status" class="safety-status safe">ALL CLEAR</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Warnings -->
+        <div id="warning-container">
+            <div id="warning" class="warning">
+                <div class="warning-icon">⚠️</div>
+                <div id="warning-text" class="warning-text">STEAM POP IMMINENT</div>
+            </div>
+        </div>
+
+        <div id="feedback-container"></div>
+
+        <div id="pause-overlay" class="overlay">
+            <div class="overlay-content">
+                <h2>⏸️ PROCEDURE PAUSED</h2>
+                <p>Press <kbd>Space</kbd> or click to resume</p>
+                <button id="resume-btn" class="secondary-btn">Resume</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Over Screen -->
+    <div id="gameover-screen" class="screen">
+        <div class="gameover-content">
+            <div id="gameover-icon" class="gameover-icon">💥</div>
+            <h1 id="gameover-title">STEAM POP</h1>
+            <p id="gameover-subtitle" class="gameover-subtitle">Procedural complication - Patient safety compromised</p>
+            <div class="gameover-stats glass-panel">
+                <h3>Procedure Summary</h3>
+                <div class="stat-grid">
+                    <div class="stat-item"><span class="stat-label">Final Score</span><span id="final-score"
+                            class="stat-value">0</span></div>
+                    <div class="stat-item"><span class="stat-label">Procedure Time</span><span id="final-time"
+                            class="stat-value">00:00</span></div>
+                    <div class="stat-item"><span class="stat-label">Lesions Created</span><span id="final-lesions"
+                            class="stat-value">0</span></div>
+                    <div class="stat-item"><span class="stat-label">PV Isolation</span><span id="final-isolation"
+                            class="stat-value">0%</span></div>
+                </div>
+            </div>
+            <div class="gameover-actions">
+                <button id="retry-btn" class="primary-btn">🔄 Retry Procedure</button>
+                <button id="menu-btn" class="secondary-btn">📋 Main Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Screen -->
+    <div id="success-screen" class="screen">
+        <div class="success-content">
+            <div class="success-icon">🎉</div>
+            <h1>PVI COMPLETE!</h1>
+            <p class="success-subtitle">Successful pulmonary vein isolation achieved</p>
+            <div class="success-stats glass-panel">
+                <h3>🏆 Performance Report</h3>
+                <div class="grade-container">
+                    <div id="grade" class="grade">A+</div>
+                    <div id="grade-label" class="grade-label">Exceptional Performance</div>
+                </div>
+                <div class="stat-grid">
+                    <div class="stat-item"><span class="stat-label">Final Score</span><span id="success-score"
+                            class="stat-value highlight">0</span></div>
+                    <div class="stat-item"><span class="stat-label">Procedure Time</span><span id="success-time"
+                            class="stat-value">00:00</span></div>
+                    <div class="stat-item"><span class="stat-label">Lesion Quality</span><span id="success-quality"
+                            class="stat-value">95%</span></div>
+                    <div class="stat-item"><span class="stat-label">Safety Score</span><span id="success-safety"
+                            class="stat-value">100%</span></div>
+                </div>
+                <div class="debrief-section">
+                    <h4>📊 Debrief Analysis</h4>
+                    <ul id="debrief-list">
+                        <li>Excellent lesion contiguity maintained</li>
+                        <li>Optimal AI targets achieved consistently</li>
+                        <li>No safety events recorded</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="success-actions">
+                <button id="next-level-btn" class="primary-btn">⬆️ Next Difficulty</button>
+                <button id="replay-btn" class="secondary-btn">🔄 Replay</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/three@0.155/build/three.min.js"></script>
+    <script src="game-bundled.js"></script>
+</body>
+
+</html>
